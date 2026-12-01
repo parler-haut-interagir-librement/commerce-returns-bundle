@@ -4,6 +4,22 @@ All notable changes to `phil/commerce-returns-bundle` will be documented in this
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## 0.1.2-alpha - 2026-12-01
+
+### Changed
+
+- Requires `phil/ddd-bundle` 0.3, the minor version published on 2026-12-01, and no earlier one.
+- Accepts `phil/ddd-bundle` 0.2 as well as 0.1 (`^0.1@dev || ^0.2@dev`), so that it installs beside the typed identifiers in
+  controllers and the Serializer.
+- The development requirements accept `phil/commerce-stored-value-bundle` 0.2, the minor version of its main branch and
+  no earlier one, so that the package installs on its own beside that bundle.
+
+### Security
+
+- Requires `phil/commerce-bundle` 0.5.4-alpha, which bounds the body of a payment webhook it reads before the gateway
+  verifies it, and no longer accepts the vulnerable versions of its own dependencies; earlier versions are no longer
+  accepted.
+
 ## 0.1.1-alpha - 2026-11-24
 
 ### Added
