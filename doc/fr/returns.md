@@ -30,6 +30,13 @@ passée, au-delà de `window_days`, pour une ligne que la commande n'a pas, pour
 pour plus d'unités qu'il n'en reste une fois comptés les autres retours de la commande — sauf ceux qui sont refusés,
 annulés ou expirés.
 
+**Deux demandes d'une même commande faites en même temps ne retiennent jamais les mêmes unités.** Chacune prend le
+verrou des retours de la commande avant de les lire, par `ReturnRepository::lockOrder()` : avec Doctrine, la ligne de
+la commande dans `phil_commerce_return_order_lock`, sous une version. Le vidage de la seconde demande est refusé —
+l'`OptimisticLockException` de Doctrine, ou `UniqueConstraintViolationException` quand les deux étaient les premières
+de la commande —, et l'appelant reprend cette unité de travail dans un nouveau gestionnaire d'entités : la demande
+compte alors le retour de la première, et elle est refusée au-delà de ce qui reste.
+
 Au comptoir, les mêmes étapes se suivent d'un coup.
 
 | Étape | Ce qu'elle fait |
@@ -164,6 +171,35 @@ rembourse qu'une fois : le remboursement d'un processeur est enregistré quand a
 
 La note de crédit d'un retour, partie de ligne comprise, est `ReturnCreditNotes::issue()` — voyez
 [Notes de crédit et bordereaux](credit-notes-and-slips.md).
+
+## Retours sans compte
+
+Une cliente qui a acheté sans compte n'a pas de compte pour ouvrir les retours de sa commande : `GuestReturns`,
+enregistré avec `guest_returns`, les ouvre avec le numéro de commande et le courriel donné au paiement, que
+l'application fournit par son `GuestContacts`.
+
+1. `open($number, $email, $at)` compare le courriel, sans espaces autour et en minuscules, à celui au dossier, et
+   donne le jeton d'un lien signé qui ouvre les retours de la commande pendant `link_minutes`, un jour par défaut.
+   L'application envoie le lien au courriel au dossier et affiche seulement qu'un lien a été envoyé, si la commande
+   correspond : qui connaît un numéro et un courriel ne tient pas la boîte aux lettres.
+2. `order($token, $at)`, `returns($token, $at)` et `request($token, $lines, $at)` lisent ensuite la commande, listent
+   ses retours — pour en reprendre un à partir du reçu — et en demandent un, comme `Returns::request()`, délai et
+   quantités restantes compris.
+
+Une commande inconnue, une commande achetée avec un compte, une commande sans courriel au dossier et un courriel qui ne
+correspond pas reçoivent tous le même refus, `ReturnRefused::guestNotFound()`, après le même travail : le refus ne
+distingue pas un mauvais courriel d'un mauvais numéro. Une commande achetée avec un compte passe par le compte ; son
+lien est refusé lui aussi.
+
+Avec `guest_returns.rate_limiter`, chaque numéro de commande est soumis au limiteur avant toute lecture, pour que la
+recherche de courriels pour une commande s'arrête là ; une fabrique partagée avec `rate_limiter` compte les liens et
+les demandes d'une commande sans compte dans un même budget, le demandeur de `Returns::request()` étant `guest:` et le
+numéro.
+
+Le jeton est `<numéro>.<expiration>.<signature>` : le numéro en base64url sans remplissage, une heure Unix, et un
+HMAC-SHA256 des deux sous une clé dérivée de `guest_returns.secret` par HKDF et l'étiquette
+`phil_commerce_returns.guest_link`. Un lien d'une autre forme, d'un autre secret ou expiré reçoit
+`ReturnRefused::guestLinkInvalid()`. Changer le secret ferme tous les liens donnés.
 
 ## Étiquettes
 

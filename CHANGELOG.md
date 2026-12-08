@@ -1,8 +1,52 @@
 # Changelog
 
+[Français](CHANGELOG.fr.md)
+
 All notable changes to `phil/commerce-returns-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
+
+## 0.2.0-alpha - 2026-12-08
+
+A change of contract and of schema in alpha, a minor bump: `ReturnRepository` gains `lockOrder()`, and the module a
+table, `phil_commerce_return_order_lock`. The migration on MySQL, which `doctrine:migrations:diff` writes:
+
+```sql
+CREATE TABLE phil_commerce_return_order_lock (requests INT NOT NULL, version INT DEFAULT 1 NOT NULL, order_number VARCHAR(64) NOT NULL, PRIMARY KEY (order_number));
+```
+
+### Added
+
+- `Domain\Model\ReturnOrderLock`, the lock of an order's returns: one row per order in
+  `phil_commerce_return_order_lock`, under a version; `DoctrineReturnRepository::lockOrder()` inserts it at the order's
+  first request and changes it at each later one.
+
+- Returns without an account (VA08): `GuestReturns`, enabled by `guest_returns`, opens a guest order's returns with
+  its number and the email address given at checkout, which the application tells through the new contract
+  `GuestContacts`. `open()` gives the token of a signed link for the application to send to that address;
+  `order()`, `returns()` and `request()` then read the order, list its returns and ask for one. `GuestReturnLinks`
+  signs the tokens with an HMAC-SHA256 under a key derived from `guest_returns.secret`; `guest_returns.link_minutes`
+  bounds them, a day by default, and `guest_returns.rate_limiter` the links asked for each order.
+- `ReturnRefused::guestNotFound()` and `ReturnRefused::guestLinkInvalid()`.
+- `ext-sodium` is required, for the base64url of the links.
+
+### Changed
+
+- `ReturnRepository` declares `lockOrder(string $orderNumber)`, which `Returns::request()` calls before it reads the
+  returns of the order. A repository of the application's own implements it: a lock, or a version compared and swapped,
+  in the same transaction as the return it adds.
+
+### Security
+
+- An unknown order, an order bought with an account, one with no address on file and an address that does not match
+  get the same refusal of a guest return, after the same work — the addresses compared as SHA-256 digests in constant
+  time —, so that the refusal tells nothing of which it was.
+- Two requests of one order made at once no longer hold the same units: each read the returns already holding units,
+  found the same ones and wrote its own, so that more units than the order had were returned and refunded. The second
+  request's flush is now refused — Doctrine's `OptimisticLockException`, or `UniqueConstraintViolationException` when
+  both were the order's first —, and retried, it counts the first one's return.
+- Requires `phil/commerce-bundle` 0.5.5-alpha, whose payment webhook refuses a body declared too long before reading it,
+  and whose messages no longer copy a client address; earlier versions are no longer accepted.
 
 ## 0.1.2-alpha - 2026-12-01
 
