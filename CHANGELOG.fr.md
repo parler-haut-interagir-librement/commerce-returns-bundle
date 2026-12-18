@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9e3f0e9a1610c42749f6af07a497f5011e0e7e73e1d6ba45a638ff50446fd293 -->
+<!-- phil-dev source-sha256=c4644b2309fc80a4d3d238aad889c34077896cd1320f8e2aae82c7ae72f5e7fa -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,21 @@
 Tous les changements notables de `phil/commerce-returns-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.3.0-alpha - 2026-12-18
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/commerce-promotions-bundle` 0.2 et `phil/paged-media` 0.2, les
+  versions mineures publiées le 2026-12-16, et aucune plus ancienne.
+- Exige `phil/ddd` 0.1 et `phil/ddd-bundle` 0.5 : les erreurs, identifiants et événements du domaine du bundle
+  viennent de `Phil\Ddd\…` (`DomainError`, `InvalidValue`…) au lieu de `Phil\DddBundle\Domain\…`, sans alias. Une
+  application qui les attrape sous leurs anciens noms change ses `use`.
+- Exige `phil/commerce-bundle` 0.6, la version mineure qui sort avec lui, et aucune plus ancienne.
+- Les dépendances de développement prennent `phil/commerce-logistics-bundle` 0.6, la version mineure qui sort avec lui,
+  et aucune plus ancienne.
+- Les dépendances de développement prennent `phil/commerce-promotions-bundle` 0.3, la version mineure qui sort avec lui,
+  et aucune plus ancienne.
 
 ## 0.2.2-alpha - 2026-12-16
 
