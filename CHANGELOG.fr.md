@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c4644b2309fc80a4d3d238aad889c34077896cd1320f8e2aae82c7ae72f5e7fa -->
+<!-- phil-dev source-sha256=60fa2a40d9763df6733aebd445542491a34151d37d6938725f8e484ae82a18a3 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,27 @@
 Tous les changements notables de `phil/commerce-returns-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.4.0-alpha - 2026-12-22
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/commerce-catalog-bundle` 0.3 et `phil/commerce-stored-value-bundle`
+  0.3, les versions mineures publiées le 2026-12-18, et aucune plus ancienne.
+- `GuestReturnLinks::sign()` prend le courriel après le numéro de commande, et `verify()` le `GuestContacts` avant le
+  moment : une application qui les appelle elle-même passe les deux. Les liens envoyés avant la mise à jour n'ouvrent
+  plus rien ; leurs destinataires en demandent un nouveau.
+
+### Corrigé
+
+- Un lien de retour sans compte dure `guest_returns.link_minutes` aussi le jour d'un changement d'heure, au lieu d'une
+  heure de plus ou de moins.
+
+### Sécurité
+
+- Le lien d'un retour sans compte (VA08) est signé pour le courriel pour lequel il a été demandé, par un condensé à clé,
+  et non plus pour le seul numéro de commande : dès que le courriel de la commande est corrigé ou effacé, les liens
+  envoyés avant sont refusés.
 
 ## 0.3.0-alpha - 2026-12-18
 
