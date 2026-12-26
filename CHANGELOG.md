@@ -6,6 +6,31 @@ All notable changes to `phil/commerce-returns-bundle` will be documented in this
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## 0.5.0-alpha - 2026-12-26
+
+It adds two columns: the [upgrade notes](UPGRADE.md) give the migration.
+
+### Added
+
+- `deliveryTaxes()` on `ReturnRequest` and `ReturnCreditNote`: the taxes of the delivery charge given back, apart from
+  it. `ReturnRequest::request()` takes them last, zero by default.
+
+### Changed
+
+- Accepts `phil/commerce-bundle` 0.7, the minor version its main branch opens, as well as 0.6.
+- The development requirements name `phil/bench`, which runs the benchmarks.
+
+### Fixed
+
+- A return that gives the delivery back gives its taxes back too: only the charge was, and the credit note, the refund
+  and the store credit all lacked them — 1.50 on a delivery of 10.00 taxed at 15 %. The taxes come back as invoiced; when
+  a promotion reduced the delivery, they already were on the reduced charge.
+
+### Security
+
+- Refuses `phil/commerce-stored-value-bundle` before 0.3.1-alpha when installed, which issued the gift cards of an order
+  whose money had not come in.
+
 ## 0.4.0-alpha - 2026-12-22
 
 ### Changed
