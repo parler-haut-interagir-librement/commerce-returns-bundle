@@ -6,6 +6,46 @@ All notable changes to `phil/commerce-returns-bundle` will be documented in this
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## 0.6.0-alpha - 2026-12-29
+
+### Security
+
+- **Migration.** On MySQL and MariaDB, the returns, the credit notes and the lock of the order `A-1` are no longer
+  found for `a-1`, whose returns were refused or cut short by those of the other: `BinaryKeysListener` gives
+  `order_number` the `utf8mb4_bin` collation in the three tables. See the [upgrade notes](UPGRADE.md).
+- Requires `phil/commerce-bundle` 0.8, and no longer accepts the versions before it, where MySQL and MariaDB took two
+  orders whose numbers differ by case for one. Run its migration on MySQL and MariaDB.
+- Refuses `phil/commerce-stored-value-bundle` before 0.4: on MySQL and MariaDB, the store credit of `Ann` was spent by
+  `ann`. Run its migration on MySQL and MariaDB.
+- Refuses `phil/commerce-logistics-bundle` before 0.7: on MySQL and MariaDB, the reservations and shipments of the
+  order `A-1` were taken for those of `a-1`. Run its migration on MySQL and MariaDB.
+- Refuses `phil/commerce-promotions-bundle` before 0.4: on MySQL and MariaDB, the uses of a promotion by `Ann` counted
+  against `ann`. Run its migration on MySQL and MariaDB.
+- Refuses `phil/commerce-catalog-bundle` before 0.4: on MySQL and MariaDB, the community copy of `Ann` was taken for
+  one of `ann`. Run its migration on MySQL and MariaDB.
+- The slip of a return without a receipt no longer prints the customer's identifier as its order number: it prints no
+  order. **Breaking**: `ReturnSlip::$orderNumber` is `null` for such a return; a `ReturnSlipRenderer` of your own leaves
+  the order out.
+- The store credit of a return without a receipt no longer keeps the customer's identifier as an order number.
+
+### Changed
+
+- Accepts `phil/ddd-bundle` 0.6, the minor version its main branch opens, as well as 0.5.
+- The documentation says how the restocking fee is rounded, and how to give back what an exchange without a receipt
+  does not take.
+
+### Fixed
+
+- A return and its credit note are stored on MySQL and MariaDB: the column `lines`, a reserved word there, is quoted,
+  and no longer breaks every `INSERT` and `UPDATE`.
+- An order paid in full by an exchange is announced by `OrderPurchased`, once: it never was, so that its courses,
+  downloads and seats were not granted. An order already paid that way is not announced afterwards: grant by hand what
+  it bought, as the [upgrade notes](UPGRADE.md#orders-an-exchange-paid-in-full) say.
+- `Returns::label()` gives back the label the return already has, instead of buying another and losing the first one's
+  tracking number. `replace: true` asks for a new one.
+- A long reason wraps in its column on the return slip, instead of running off the page — in French, "Non conforme à la
+  description" did.
+
 ## 0.5.0-alpha - 2026-12-26
 
 It adds two columns: the [upgrade notes](UPGRADE.md) give the migration.

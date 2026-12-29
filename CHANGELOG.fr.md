@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ab88d7953e97ac8553d66357bcad26de6f6c9a6ad2431d51c8fcdbac062f7bd0 -->
+<!-- phil-dev source-sha256=e4868749efe910ed4e387404627af0f60d1eaf09c300732b185e821b961bbf32 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,47 @@
 Tous les changements notables de `phil/commerce-returns-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.6.0-alpha - 2026-12-29
+
+### Sécurité
+
+- **Migration.** Sur MySQL et MariaDB, les retours, les notes de crédit et le verrou de la commande `A-1` ne sont plus
+  trouvés pour `a-1`, dont les retours étaient refusés ou réduits par ceux de l'autre : `BinaryKeysListener` donne à
+  `order_number` la collation `utf8mb4_bin` dans les trois tables. Voir les [notes de mise à niveau](UPGRADE.fr.md).
+- Demande `phil/commerce-bundle` 0.8, et n'accepte plus les versions antérieures, où MySQL et MariaDB prenaient l'une pour
+  l'autre deux commandes dont les numéros diffèrent par la casse. Exécutez sa migration sur MySQL et MariaDB.
+- Refuse `phil/commerce-stored-value-bundle` avant la 0.4 : sur MySQL et MariaDB, `ann` dépensait le crédit en magasin
+  de `Ann`. Exécutez sa migration sur MySQL et MariaDB.
+- Refuse `phil/commerce-logistics-bundle` avant la 0.7 : sur MySQL et MariaDB, les réservations et les envois de la
+  commande `A-1` étaient pris pour ceux de `a-1`. Exécutez sa migration sur MySQL et MariaDB.
+- Refuse `phil/commerce-promotions-bundle` avant la 0.4 : sur MySQL et MariaDB, les utilisations d'une promotion par
+  `Ann` comptaient contre `ann`. Exécutez sa migration sur MySQL et MariaDB.
+- Refuse `phil/commerce-catalog-bundle` avant la 0.4 : sur MySQL et MariaDB, l'exemplaire communautaire de `Ann` était
+  pris pour celui de `ann`. Exécutez sa migration sur MySQL et MariaDB.
+- Le bordereau d'un retour sans reçu n'imprime plus l'identifiant du client comme numéro de commande : il n'imprime
+  aucune commande. **Rupture** : `ReturnSlip::$orderNumber` vaut `null` pour un tel retour ; un `ReturnSlipRenderer` à
+  vous omet alors la commande.
+- Le crédit en magasin d'un retour sans reçu ne garde plus l'identifiant du client comme numéro de commande.
+
+### Modifié
+
+- Accepte `phil/ddd-bundle` 0.6, la version mineure qu'ouvre sa branche principale, ainsi que 0.5.
+- La documentation dit comment s'arrondissent les frais de remise en stock, et comment rendre ce qu'un échange sans reçu
+  ne prend pas.
+
+### Corrigé
+
+- Un retour et sa note de crédit s'enregistrent sur MySQL et MariaDB : la colonne `lines`, un mot réservé là-bas, est
+  mise entre guillemets, et ne casse plus chaque `INSERT` et chaque `UPDATE`.
+- Une commande payée en entier par un échange est annoncée par `OrderPurchased`, une fois : elle ne l'était jamais, si
+  bien que ses cours, téléchargements et places n'étaient pas accordés. Une commande déjà payée ainsi n'est pas annoncée
+  après coup : accordez à la main ce qu'elle a acheté, comme le disent les
+  [notes de mise à niveau](UPGRADE.fr.md#commandes-quun-échange-a-payées-en-entier).
+- `Returns::label()` rend l'étiquette que le retour a déjà, au lieu d'en acheter une autre et de perdre le numéro de
+  suivi de la première. `replace: true` en demande une nouvelle.
+- Une longue raison passe à la ligne dans sa colonne sur le bordereau de retour, au lieu de sortir de la page, comme le
+  faisait « Non conforme à la description ».
 
 ## 0.5.0-alpha - 2026-12-26
 
