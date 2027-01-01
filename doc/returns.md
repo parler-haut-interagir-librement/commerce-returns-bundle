@@ -55,12 +55,12 @@ moment of the window is included.
 
 ## What a return is worth
 
-Each unit is worth its share of what its order line came to: the line's subtotal, its promotions and its taxes —
-neutral adjustments, already in the price, aside —, divided among its units to the nearest minor unit. A line
-returned in several returns is shared so that the parts add up to the line: each return is worth the share of the
-units up to and including its own, less the share of the units earlier returns still hold — a line of 2.00 for 3
-units, returned one unit at a time, gives 0.67, 0.66 and 0.67. Tips and anything else on no line are not given back; the
-delivery follows [its own rule](#the-delivery).
+Each unit is worth its share of what its order line came to: the line's subtotal, its promotions and its taxes — neutral
+adjustments, already in the price, aside —, divided among its units to the nearest minor unit. A line returned in
+several returns is shared so that the parts add up to the line: its units are numbered, each has its share, and a return
+takes the first numbers no other return holds — a line of 2.00 for 3 units, returned one unit at a time, gives 0.67,
+0.66 and 0.67. A return cancelled or rejected leaves its numbers to the next, with their cents. Tips and anything else
+on no line are not given back; the delivery follows [its own rule](#the-delivery).
 
 The restocking fee, `restocking_fee` parts per million, is kept on the lines whose reason is not the shop's fault —
 `ChangedMind`, `Other`; never on `Defective`, `Damaged`, `WrongItem` or `NotAsDescribed`. A unit received `Missing`
@@ -283,6 +283,20 @@ printed on its slip. Without an adapter, `label()` is refused.
 Asked again, `label()` gives the same label; `replace: true` buys another, for a label lost or expired. Two requests at
 the very same moment may still buy two: have the adapter send the return's identifier as its idempotency key — and, for
 a replacement, that identifier with the tracking number of the label it replaces.
+
+## Personal data
+
+With phil/privacy-bundle 0.6.4 or later, `ReturnsPrivacy` takes part in a customer's requests as the module
+`commerce.returns`; there is nothing to configure. The data subject is the `customer` of the orders, compared byte by
+byte: `ann` is not `Ann`. A guest's order, which has no customer, is found by no request.
+
+The export gives each return: its lines and their reasons, its state, its resolution, its value, its note and the
+tracking of its label. The erasure clears the notes and the labels, and replaces the customer by one random pseudonym in
+the returns without a receipt, their lock and their credit notes; the numbers and the amounts stay, for the accounts.
+
+The returns of an order are found by the customer it names: an application that takes the customer off its orders does
+so once the erasure of this module is reported done. The PDF of a label, kept by the application, is the application's
+to delete.
 
 ## Events
 

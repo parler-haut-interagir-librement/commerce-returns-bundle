@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5a70302210d71d0362ecc631313bba96c538fd1e3fabdc61782546e4235ef165 -->
+<!-- phil-dev source-sha256=e0f80bcf202d66925aa8d568ffb522928f7561884b68c61a0779ffd1e700a740 -->
 # Retours
 
 ## Le parcours d'un retour
@@ -60,8 +60,9 @@ Le dernier moment du délai est compris.
 Chaque unité vaut sa part de ce qu'a coûté sa ligne de commande : le sous-total de la ligne, ses promotions et ses
 taxes — sauf les ajustements neutres, déjà compris dans le prix —, divisé entre ses unités à l'unité mineure la plus
 proche. Une ligne retournée en plusieurs retours est partagée de sorte que les parts s'additionnent pour donner la
-ligne : chaque retour vaut la part des unités jusqu'aux siennes comprises, moins la part des unités que gardent encore
-les retours précédents. Une ligne de 2,00 pour 3 unités, retournée une unité à la fois, donne 0,67, 0,66 et 0,67. Les
+ligne : ses unités sont numérotées, chacune a sa part, et un retour prend les premiers numéros qu'aucun autre retour ne
+garde. Une ligne de 2,00 pour 3 unités, retournée une unité à la fois, donne 0,67, 0,66 et 0,67. Un retour annulé ou
+refusé laisse ses numéros au suivant, avec leurs cents. Les
 pourboires et tout ce qui n'est sur aucune ligne ne sont pas rendus ; la livraison suit [sa propre
 règle](#la-livraison).
 
@@ -299,6 +300,21 @@ Demandée de nouveau, `label()` rend la même étiquette ; `replace: true` en ac
 expirée. Deux demandes au même instant peuvent encore en acheter deux : faites envoyer à l'adaptateur l'identifiant du
 retour comme clé d'idempotence — et, pour un remplacement, cet identifiant suivi du numéro de suivi de l'étiquette
 remplacée.
+
+## Données personnelles
+
+Avec phil/privacy-bundle 0.6.4 ou plus récent, `ReturnsPrivacy` participe aux demandes d'un client en tant que module
+`commerce.returns`, sans rien à configurer. La personne concernée est le `customer` des commandes, comparé octet par
+octet : `ann` n'est pas `Ann`. La commande d'un invité, qui n'a pas de client, n'est trouvée par aucune demande.
+
+L'export donne chaque retour : ses lignes et leurs raisons, son état, son règlement, sa valeur, sa note et le suivi de
+son étiquette. L'effacement vide les notes et les étiquettes, et remplace le client par un même pseudonyme aléatoire
+dans les retours sans reçu, leur verrou et leurs notes de crédit ; les numéros et les montants restent, pour la
+comptabilité.
+
+Les retours d'une commande sont trouvés par le client qu'elle nomme : une application qui retire le client de ses
+commandes le fait une fois l'effacement de ce module déclaré fait. C'est aussi à l'application de supprimer le PDF d'une
+étiquette, qu'elle garde.
 
 ## Événements
 

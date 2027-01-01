@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e4868749efe910ed4e387404627af0f60d1eaf09c300732b185e821b961bbf32 -->
+<!-- phil-dev source-sha256=fb2d5dcfc105a54d95cf31c3a93fd17d147abac3234c8b50c055896d83d55c48 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,34 @@
 Tous les changements notables de `phil/commerce-returns-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.7.0-alpha - 2027-01-01
+
+**À la mise à niveau :** si l'application avait enregistré son propre exportateur ou effaceur sous le nom de module
+`commerce.returns`, retirez-le : phil/privacy-bundle refuse deux modules du même nom.
+
+### Sécurité
+
+- Avec `phil/privacy-bundle` 0.6.4 ou plus récent, les retours d'un client font partie de ses demandes d'accès et
+  d'effacement ; ils manquaient aux deux, et un effacement déclaré fait laissait leurs notes, le suivi de leurs
+  étiquettes et l'identifiant du client dans les retours sans reçu, leurs verrous et leurs notes de crédit. Voir
+  [Données personnelles](doc/fr/returns.md#données-personnelles).
+
+### Ajouté
+
+- Le port `CustomerReturns`, qui lit et efface tous les retours d'un client.
+
+### Modifié
+
+- Accepte `phil/ddd-bundle` 0.7, la version mineure qu'ouvre sa branche principale, ainsi que 0.5 et 0.6.
+- Accepte `phil/commerce-bundle` 0.9, la version mineure qu'ouvre sa branche principale, ainsi que 0.8.
+
+### Corrigé
+
+- Un retour demandé après l'annulation d'un autre prend les unités que celui-ci a laissées, avec leurs cents, dans sa
+  valeur et dans les taxes de sa note de crédit : il recevait les cents d'unités qu'un autre retour gardait encore, et les
+  retours d'une ligne entière pouvaient donner quelques cents de plus ou de moins que la ligne. Les retours déjà demandés
+  gardent leur valeur.
 
 ## 0.6.0-alpha - 2026-12-29
 
